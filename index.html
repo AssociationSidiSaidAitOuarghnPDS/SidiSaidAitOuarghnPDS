@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بطاقة المنخرط | جمعية سيدي سعيد أيت وارغن للتنمية والتضامن</title>
+
+  <!-- إعدادات تطبيق الويب القابل للتثبيت (PWA) -->
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="بطاقة سيدي سعيد أيت وارغن" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="favicon-link" rel="icon" type="image/png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #e0f2fe; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    .logo-sky-bg {
+      background: radial-gradient(circle at 50% 22%, #bae6fd 0%, #38bdf8 55%, #0284c7 100%);
+    }
+    .logo-header-bg {
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #38bdf8 100%);
+    }
+    .card-olive-wood {
+      background-color: #082f49;
+      background-image: linear-gradient(135deg, #082f49 0%, #0c4a6e 48%, #451a03 100%);
+      color: #ffffff;
+      box-shadow: 0 20px 35px -10px rgba(3, 105, 161, 0.35);
+    }
+    .card-olive-wood h2,
+    .card-olive-wood h3,
+    .card-olive-wood p {
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .gold-arc-gradient {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+    }
+    .logo-pattern {
+      background-image: radial-gradient(rgba(254, 240, 138, 0.2) 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center text-slate-800">
+
+  <div id="app" class="w-full max-w-md bg-sky-50 min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- شريط تثبيت التطبيق على الهاتف -->
+    <div id="pwa-install-banner" class="hidden bg-amber-300 text-sky-950 px-4 py-2.5 flex items-center justify-between gap-2 shadow-md z-40 border-b border-amber-400">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">📲</span>
+        <div class="leading-tight">
+          <p class="text-xs font-black">ثبّت التطبيق على هاتفك</p>
+          <p class="text-[10px] font-bold text-sky-900">للوصول السريع لبطاقتك من الشاشة الرئيسية</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="pwa-install-btn" onclick="triggerInstall()" class="px-3 py-1.5 rounded-xl bg-sky-900 text-amber-300 text-xs font-extrabold shadow active:scale-95">
+          تثبيت
+        </button>
+        <button onclick="dismissInstallBanner()" class="p-1 text-sky-950/70 hover:text-sky-950 text-xs font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- 1. شاشة تسجيل الدخول الخاصة بالمنخرطين -->
+    <div id="login-screen" class="flex-1 flex flex-col justify-between p-6 logo-sky-bg text-sky-950">
+      <div class="text-center mt-3">
+        <div class="w-32 h-32 mx-auto mb-3 rounded-3xl bg-white/85 backdrop-blur-md border-4 border-amber-300 p-2 flex items-center justify-center shadow-2xl">
+          <img id="login-logo" alt="شعار الجمعية" class="w-full h-full object-contain rounded-2xl" />
+        </div>
+        <h1 class="text-lg font-black text-sky-950 drop-shadow-sm leading-snug">جمعية سيدي سعيد أيت وارغن</h1>
+        <p class="text-sm font-extrabold text-lime-900">للتنمية والتضامن</p>
+        <span class="inline-block mt-2 px-3.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/80 border border-amber-300 text-amber-900 shadow-sm">
+          بيوكرى • إقليم اشتوكة آيت باها
+        </span>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-md text-slate-800 rounded-3xl p-6 shadow-2xl border-2 border-amber-200 my-4">
+        <h2 class="text-lg font-extrabold text-sky-950 text-center mb-1">بوابة المنخرطين الرقمية</h2>
+        <p class="text-xs text-slate-500 text-center mb-5">أدخل رقم الانخراط والرمز السري المسلم لك من المكتب المسير</p>
+
+        <form id="member-login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-sky-900 mb-1">رقم الانخراط</label>
+            <input type="text" id="login-member-id" placeholder="مثال: 2026-001" required
+              class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/60 focus:bg-white focus:border-sky-600 focus:outline-none text-sm font-bold text-left" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-900 mb-1">الرمز السري (PIN)</label>
+            <div class="relative flex items-center">
+              <input type="password" id="login-member-pin" placeholder="••••" required
+                class="w-full px-4 py-3 pl-16 rounded-xl border border-sky-200 bg-sky-50/60 focus:bg-white focus:border-sky-600 focus:outline-none text-sm font-bold text-left" dir="ltr" />
+              <button type="button" onclick="togglePasswordVisibility('login-member-pin', this)"
+                class="absolute left-2.5 px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-extrabold">
+                إظهار
+              </button>
+            </div>
+          </div>
+          <p id="login-error" class="text-xs text-red-600 font-bold hidden text-center bg-red-50 py-2 rounded-lg"></p>
+          <button type="submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-l from-lime-700 to-lime-600 hover:from-lime-800 hover:to-lime-700 text-white font-extrabold text-sm shadow-lg shadow-lime-900/20 border-b-4 border-amber-400 transition active:scale-95">
+            تسجيل الدخول
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-t border-sky-100 text-center">
+          <p id="sync-status-text" class="text-[10px] font-bold text-sky-800 mb-1">وضع التخزين المحلي (أضف بيانات Supabase للربط السحابي)</p>
+          <button type="button" onclick="openInstallHelpModal()" class="text-[11px] font-extrabold text-sky-700 hover:underline">
+            كيف أضيف التطبيق لشاشة الهاتف؟
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center pb-1">
+        <p class="text-[11px] font-bold text-sky-950/80">الفضاء الرسمي لبطاقة المنخرط</p>
+      </div>
+    </div>
+
+    <!-- 2. واجهة المنخرط الرئيسية -->
+    <div id="member-screen" class="hidden flex-1 flex flex-col pb-20">
+      <header class="logo-header-bg text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md border-b-4 border-amber-300 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/90 border-2 border-amber-300 p-1 flex items-center justify-center shadow">
+            <img id="header-logo" alt="شعار" class="w-full h-full object-contain rounded-xl" />
+          </div>
+          <div>
+            <h1 class="text-xs font-black text-white drop-shadow-sm leading-tight">جمعية سيدي سعيد أيت وارغن للتنمية والتضامن</h1>
+            <p class="text-[11px] font-bold text-amber-200">سيدي سعيد أيت وارغن • بيوكرى</p>
+          </div>
+        </div>
+        <button onclick="logout()" title="تسجيل الخروج" class="p-2 rounded-xl bg-white/15 hover:bg-amber-900/40 text-white border border-white/25 transition text-xs font-bold">
+          خروج
+        </button>
+      </header>
+
+      <main class="flex-1 px-4 -mt-3">
+        <!-- تبويب بطاقتي -->
+        <section id="tab-card" class="space-y-4">
+          <div class="perspective-1000 w-full h-56 cursor-pointer" onclick="flipCard()">
+            <div id="card-inner" class="relative w-full h-full transform-style-3d">
+              <div class="absolute inset-0 backface-hidden card-olive-wood logo-pattern rounded-2xl p-5 text-white flex flex-col justify-between border-2 border-amber-300/80 overflow-hidden">
+                <div class="flex justify-between items-start">
+                  <div class="flex items-center gap-2.5">
+                    <img id="card-front-logo" alt="شعار" class="w-11 h-11 object-contain bg-white/95 rounded-xl p-1 border border-amber-300 shadow" />
+                    <div>
+                      <p class="text-[10px] text-amber-200 font-extrabold">بطاقة منخرط رسمية</p>
+                      <h3 class="text-[11px] font-black leading-snug">جمعية سيدي سعيد أيت وارغن للتنمية والتضامن</h3>
+                    </div>
+                  </div>
+                  <span id="card-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-300 text-amber-950 shadow shrink-0">
+                    نشيط
+                  </span>
+                </div>
+
+                <div class="my-auto">
+                  <p class="text-[10px] text-amber-100/90">الاسم الكامل للمنخرط</p>
+                  <h2 id="card-name" class="text-lg font-black text-white tracking-wide drop-shadow">---</h2>
+                  <p id="card-neighborhood" class="text-xs font-bold text-amber-200 mt-0.5">---</p>
+                </div>
+
+                <div class="flex justify-between items-end pt-2 border-t border-amber-200/25">
+                  <div>
+                    <p class="text-[9px] text-amber-100">رقم الانخراط</p>
+                    <p id="card-id" class="text-sm font-black text-amber-300 tracking-wider" dir="ltr">---</p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-[9px] text-amber-100">تاريخ الانخراط</p>
+                    <p id="card-join-date" class="text-xs font-bold">---</p>
+                  </div>
+                  <div class="flex items-center gap-1 text-[10px] font-bold text-amber-950 bg-amber-300 px-2.5 py-1 rounded-lg shadow">
+                    <span>اقلب البطاقة</span>
+                    <span>↻</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-sky-950 via-sky-900 to-amber-950 rounded-2xl p-5 text-white flex flex-col justify-between border-2 border-amber-300 shadow-xl">
+                <div class="flex justify-between items-center border-b border-sky-700 pb-2">
+                  <span class="text-xs font-bold text-amber-300">رمز التحقق الرقمي (QR)</span>
+                  <span class="text-[10px] text-sky-200">سيدي سعيد أيت وارغن • بيوكرى</span>
+                </div>
+
+                <div class="flex items-center gap-4 my-auto">
+                  <div class="bg-white p-2 rounded-xl shrink-0 border-2 border-amber-300" onclick="event.stopPropagation(); openQrModal();">
+                    <img id="card-qr-img" src="" alt="QR Code" class="w-24 h-24 object-contain" />
+                  </div>
+                  <div class="text-[11px] text-sky-100 space-y-1.5 leading-relaxed">
+                    <p>• هذه البطاقة شخصية وتثبت صفة الانخراط بالجمعية.</p>
+                    <p>• يُرجى إبراز رمز QR عند حضور الجموع العامة والأنشطة.</p>
+                    <button type="button" onclick="event.stopPropagation(); openQrModal();" class="mt-1 px-2.5 py-1 rounded-lg bg-amber-300 text-sky-950 font-extrabold text-[10px]">
+                      تكبير الرمز وإضاءة الشاشة
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-center text-[10px] text-sky-200 border-t border-sky-800 pt-1.5">
+                  اضغط على البطاقة للعودة للوجه الأمامي
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-sky-50">
+              <h3 class="text-sm font-extrabold text-sky-950">البيانات الشخصية الرسمية</h3>
+              <button onclick="openQrModal()" class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg hover:bg-sky-100">
+                عرض QR
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-100/70">
+                <span class="text-slate-400 block text-[10px]">رقم البطاقة الوطنية (CIN)</span>
+                <span id="info-cin" class="font-extrabold text-sky-950" dir="ltr">---</span>
+              </div>
+              <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-100/70">
+                <span class="text-slate-400 block text-[10px]">رقم الهاتف</span>
+                <span id="info-phone" class="font-extrabold text-sky-950" dir="ltr">---</span>
+              </div>
+              <div class="bg-sky-50/70 p-2.5 rounded-xl border border-sky-100/70 col-span-2">
+                <span class="text-slate-400 block text-[10px]">العنوان / الحي</span>
+                <span id="info-address" class="font-extrabold text-sky-950">---</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="openChangePinModal()" class="py-2.5 px-2 rounded-xl border border-sky-200 hover:border-sky-600 text-sky-900 text-xs font-bold transition">
+                تغيير الرمز السري
+              </button>
+              <button onclick="openInstallHelpModal()" class="py-2.5 px-2 rounded-xl bg-amber-100 text-amber-950 hover:bg-amber-200 text-xs font-extrabold transition">
+                تثبيت على الهاتف 📲
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- تبويب النقاط -->
+        <section id="tab-points" class="hidden space-y-4">
+          <div class="card-olive-wood rounded-2xl p-5 text-white shadow-lg border-2 border-amber-300/70">
+            <div class="flex justify-between items-center">
+              <div>
+                <p class="text-xs text-amber-100">رصيد نقاط التطوع والمشاركة</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="points-total" class="text-4xl font-black text-amber-300">0</span>
+                  <span class="text-xs text-white">نقطة</span>
+                </div>
+              </div>
+              <div class="text-left">
+                <span id="points-rank" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-300 text-amber-950">
+                  منخرط متفاعل
+                </span>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-[11px] text-amber-100 mb-1">
+                <span>التقدم نحو وسام التميز الجمعوي</span>
+                <span id="points-progress-text">0 / 500</span>
+              </div>
+              <div class="w-full h-2 bg-black/30 rounded-full overflow-hidden">
+                <div id="points-progress-bar" class="h-full gold-arc-gradient transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-sky-100">
+            <h3 class="text-sm font-extrabold text-sky-950 mb-3">سجل النقاط والمشاركات</h3>
+            <div id="points-history-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- تبويب البلاغات -->
+        <section id="tab-notifications" class="hidden space-y-3">
+          <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl shadow-sm border border-sky-100">
+            <h3 class="text-sm font-extrabold text-sky-950">بلاغات وإعلانات الجمعية</h3>
+            <button onclick="markAllRead()" class="text-xs font-bold text-sky-700 hover:underline">
+              تحديد الكل كمقروء
+            </button>
+          </div>
+          <div id="notifications-list" class="space-y-2.5"></div>
+        </section>
+      </main>
+
+      <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-sky-200 px-6 py-2.5 flex justify-around items-center z-30 shadow-lg">
+        <button onclick="switchMemberTab('card')" id="nav-card" class="flex flex-col items-center gap-1 text-sky-700 font-extrabold">
+          <span class="text-lg">🪪</span>
+          <span class="text-[11px]">بطاقتي</span>
+        </button>
+        <button onclick="switchMemberTab('points')" id="nav-points" class="flex flex-col items-center gap-1 text-slate-400 font-bold">
+          <span class="text-lg">⭐</span>
+          <span class="text-[11px]">النقاط</span>
+        </button>
+        <button onclick="switchMemberTab('notifications')" id="nav-notifications" class="relative flex flex-col items-center gap-1 text-slate-400 font-bold">
+          <span id="unread-badge" class="hidden absolute -top-1 -right-2 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center font-bold">0</span>
+          <span class="text-lg">🔔</span>
+          <span class="text-[11px]">البلاغات</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- 3. لوحة تحكم المسؤول -->
+    <div id="admin-screen" class="hidden flex-1 flex flex-col bg-sky-50 pb-10">
+      <header class="logo-header-bg text-white p-4 flex justify-between items-center shadow-md border-b-4 border-amber-300 sticky top-0 z-20">
+        <div class="flex items-center gap-2.5">
+          <img id="admin-logo" alt="شعار" class="w-10 h-10 object-contain bg-white/90 rounded-xl p-1 border border-amber-300" />
+          <div>
+            <h1 class="text-sm font-black text-amber-200">لوحة المكتب المسير</h1>
+            <p class="text-[10px] text-white font-bold leading-snug">جمعية سيدي سعيد أيت وارغن للتنمية والتضامن</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-red-600 text-white text-xs font-bold transition">
+          خروج
+        </button>
+      </header>
+
+      <div class="grid grid-cols-4 bg-white border-b border-sky-200 text-xs font-bold">
+        <button onclick="switchAdminTab('members')" id="admin-tab-members" class="py-3 border-b-2 border-sky-700 text-sky-800">المنخرطون</button>
+        <button onclick="switchAdminTab('points')" id="admin-tab-points" class="py-3 border-b-2 border-transparent text-slate-500">النقاط</button>
+        <button onclick="switchAdminTab('broadcast')" id="admin-tab-broadcast" class="py-3 border-b-2 border-transparent text-slate-500">البلاغات</button>
+        <button onclick="switchAdminTab('settings')" id="admin-tab-settings" class="py-3 border-b-2 border-transparent text-slate-500">الإعدادات</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <div id="admin-view-members" class="space-y-4">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100">
+            <h2 id="member-form-title" class="text-sm font-extrabold text-sky-950 mb-3">إضافة منخرط جديد</h2>
+            <form id="admin-member-form" autocomplete="off" class="space-y-3 text-xs">
+              <input type="hidden" id="edit-mode-id" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">رقم الانخراط *</label>
+                  <input type="text" id="m-id" placeholder="2026-004" autocomplete="off" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" dir="ltr" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">الرمز السري (PIN) *</label>
+                  <div class="relative flex items-center">
+                    <input type="password" id="m-pin" placeholder="أدخل الرمز يدوياً" autocomplete="new-password" required class="w-full p-2.5 pl-14 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" dir="ltr" />
+                    <button type="button" onclick="togglePasswordVisibility('m-pin', this)"
+                      class="absolute left-1.5 px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+                      إظهار
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">الاسم الكامل *</label>
+                <input type="text" id="m-name" placeholder="الاسم الشخصي والعائلي" autocomplete="off" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">رقم البطاقة الوطنية</label>
+                  <input type="text" id="m-cin" placeholder="J123456" autocomplete="off" class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" dir="ltr" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">رقم الهاتف</label>
+                  <input type="text" id="m-phone" placeholder="0600000000" autocomplete="off" class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" dir="ltr" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">الحي</label>
+                  <input type="text" id="m-address" value="سيدي سعيد أيت وارغن - بيوكرى" autocomplete="off" class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">حالة العضوية</label>
+                  <select id="m-status" class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold">
+                    <option value="نشيط">نشيط</option>
+                    <option value="مجمّد">مجمّد</option>
+                    <option value="منسحب">منسحب</option>
+                    <option value="مستقيل">مستقيل</option>
+                    <option value="مطرود">مطرود</option>
+                    <option value="متوفي">متوفي</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-700 text-white font-extrabold hover:bg-sky-800">
+                  حفظ بيانات المنخرط
+                </button>
+                <button type="button" id="cancel-edit-btn" onclick="resetMemberForm()" class="hidden px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold">
+                  إلغاء
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="text-sm font-extrabold text-sky-950">لائحة المنخرطين (<span id="members-count">0</span>)</h3>
+            </div>
+            <div id="admin-members-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div id="admin-view-points" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-sky-100 space-y-3 text-xs">
+          <h2 class="text-sm font-extrabold text-sky-950">منح أو خصم نقاط التطوع</h2>
+          <form id="admin-points-form" class="space-y-3">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">اختر المنخرط</label>
+              <select id="p-member-select" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">عدد النقاط (مثال: 50 أو -20)</label>
+                <input type="number" id="p-amount" placeholder="50" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" dir="ltr" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">التاريخ</label>
+                <input type="date" id="p-date" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">السبب / النشاط</label>
+              <input type="text" id="p-reason" placeholder="مثال: المشاركة في حملة التشجير بالحي" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-amber-950 font-extrabold hover:bg-amber-300">
+              تحديث رصيد النقاط
+            </button>
+          </form>
+        </div>
+
+        <div id="admin-view-broadcast" class="hidden space-y-4 text-xs">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100">
+            <h2 class="text-sm font-extrabold text-sky-950 mb-3">نشر بلاغ رسمي للمنخرطين</h2>
+            <form id="admin-notif-form" class="space-y-3">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">عنوان البلاغ</label>
+                <input type="text" id="n-title" placeholder="مثال: دعوة لحضور الجمع العام العادي" required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">نص البلاغ</label>
+                <textarea id="n-body" rows="3" placeholder="اكتب تفاصيل البلاغ أو الإعلان هنا..." required class="w-full p-2.5 rounded-xl border border-sky-200 bg-sky-50/50"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-700 text-white font-extrabold hover:bg-sky-800">
+                إرسال البلاغ للجميع
+              </button>
+            </form>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100">
+            <h3 class="text-sm font-extrabold text-sky-950 mb-2">البلاغات المنشورة</h3>
+            <div id="admin-notifs-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div id="admin-view-settings" class="hidden space-y-4 text-xs">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 space-y-3">
+            <h2 class="text-sm font-extrabold text-sky-950">روابط الوصول المباشرة</h2>
+            <div class="space-y-2 bg-sky-50 p-3 rounded-xl border border-sky-100">
+              <div>
+                <span class="block text-[10px] font-bold text-slate-500">رابط المنخرطين:</span>
+                <span id="settings-member-link" class="font-bold text-sky-900 break-all" dir="ltr">---</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-bold text-slate-500">رابطك الخاص كمسؤول:</span>
+                <span id="settings-admin-link" class="font-bold text-amber-900 break-all" dir="ltr">---</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 space-y-3">
+            <h2 class="text-sm font-extrabold text-sky-950">تغيير شعار الجمعية (وأيقونة التطبيق)</h2>
+            <p class="text-slate-500">يمكنك رفع صورة الشعار الرسمي للجمعية (PNG أو JPG) ليظهر في كافة البطاقات وأيقونة التثبيت.</p>
+            <input type="file" id="logo-upload-input" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-500 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+            <button onclick="resetDefaultLogo()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold">
+              استعادة الشعار الافتراضي
+            </button>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 space-y-3">
+            <h2 class="text-sm font-extrabold text-sky-950">تغيير رمز دخول الإدارة</h2>
+            <form id="admin-pass-form" class="space-y-2.5">
+              <div class="relative flex items-center">
+                <input type="password" id="new-admin-pass" placeholder="الرمز السري الجديد للإدارة" required class="w-full p-2.5 pl-16 rounded-xl border border-sky-200 bg-sky-50/50" dir="ltr" />
+                <button type="button" onclick="togglePasswordVisibility('new-admin-pass', this)"
+                  class="absolute left-2 px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+                  إظهار
+                </button>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-950 text-white font-extrabold">
+                تحديث رمز الإدارة
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- النوافذ المنبثقة -->
+    <div id="install-help-modal" class="hidden fixed inset-0 bg-sky-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeModal('install-help-modal')">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl border-2 border-amber-300 text-xs" onclick="event.stopPropagation()">
+        <div class="text-center">
+          <span class="text-3xl">📲</span>
+          <h3 class="text-base font-extrabold text-sky-950 mt-1">تثبيت التطبيق على الهاتف</h3>
+          <p class="text-slate-500 mt-1">أضف البطاقة للشاشة الرئيسية لتفتح بملء الشاشة كأي تطبيق:</p>
+        </div>
+        <div class="space-y-2.5 bg-sky-50 p-3.5 rounded-2xl border border-sky-100 leading-relaxed">
+          <div>
+            <p class="font-extrabold text-sky-900">• هواتف أندرويد (Chrome):</p>
+            <p class="text-slate-600">اضغط على القائمة <b>(⋮)</b> أعلى المتصفح ثم اختر <b>"تثبيت التطبيق"</b> أو <b>"الإضافة إلى الشاشة الرئيسية"</b>.</p>
+          </div>
+          <div class="pt-2 border-t border-sky-200">
+            <p class="font-extrabold text-sky-900">• هواتف آيفون (Safari):</p>
+            <p class="text-slate-600">اضغط على زر المشاركة <b>(⍐)</b> أسفل الشاشة ثم اختر <b>"إضافة إلى الصفحة الرئيسية"</b>.</p>
+          </div>
+        </div>
+        <button onclick="closeModal('install-help-modal')" class="w-full py-2.5 rounded-xl bg-sky-700 text-white font-extrabold">
+          فهمت ذلك
+        </button>
+      </div>
+    </div>
+
+    <div id="admin-login-modal" class="hidden fixed inset-0 bg-sky-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl border-2 border-amber-300">
+        <h3 class="text-base font-extrabold text-sky-950 text-center">دخول المكتب المسير</h3>
+        <div class="relative flex items-center">
+          <input type="password" id="admin-pass-input" placeholder="أدخل رمز الإدارة" class="w-full p-3 pl-16 rounded-xl border border-sky-200 text-center font-bold" dir="ltr" />
+          <button type="button" onclick="togglePasswordVisibility('admin-pass-input', this)"
+            class="absolute left-2 px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+            إظهار
+          </button>
+        </div>
+        <p id="admin-login-error" class="text-xs text-red-600 font-bold text-center hidden">الرمز السري غير صحيح</p>
+        <div class="flex gap-2">
+          <button onclick="verifyAdminLogin()" class="flex-1 py-2.5 rounded-xl bg-sky-700 text-white font-extrabold text-xs">دخول</button>
+          <button onclick="closeModal('admin-login-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="qr-modal" class="hidden fixed inset-0 bg-sky-950/90 z-50 flex items-center justify-center p-6" onclick="closeModal('qr-modal')">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs text-center space-y-4 shadow-2xl border-2 border-amber-300" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-center gap-2">
+          <img id="modal-logo" alt="شعار" class="w-9 h-9 object-contain" />
+          <h3 class="text-sm font-extrabold text-sky-950">بطاقة التحقق الرقمية</h3>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border-2 border-sky-600 inline-block shadow-inner">
+          <img id="modal-qr-img" src="" alt="QR الكبير" class="w-52 h-52 object-contain mx-auto" />
+        </div>
+        <div>
+          <p id="modal-qr-name" class="text-base font-black text-sky-950">---</p>
+          <p id="modal-qr-id" class="text-xs font-extrabold text-sky-700 mt-0.5" dir="ltr">---</p>
+        </div>
+        <button onclick="closeModal('qr-modal')" class="w-full py-2.5 rounded-xl bg-sky-950 text-white text-xs font-bold">
+          إغلاق
+        </button>
+      </div>
+    </div>
+
+    <div id="change-pin-modal" class="hidden fixed inset-0 bg-sky-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs space-y-3 shadow-2xl border-2 border-amber-300 text-xs">
+        <h3 class="text-base font-extrabold text-sky-950 text-center">تغيير الرمز السري (PIN)</h3>
+        <div class="relative flex items-center">
+          <input type="password" id="old-pin-input" placeholder="الرمز السري الحالي" class="w-full p-2.5 pl-14 rounded-xl border border-sky-200 bg-sky-50/50" dir="ltr" />
+          <button type="button" onclick="togglePasswordVisibility('old-pin-input', this)"
+            class="absolute left-1.5 px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+            إظهار
+          </button>
+        </div>
+        <div class="relative flex items-center">
+          <input type="password" id="new-pin-input" placeholder="الرمز السري الجديد (4 أرقام على الأقل)" class="w-full p-2.5 pl-14 rounded-xl border border-sky-200 bg-sky-50/50" dir="ltr" />
+          <button type="button" onclick="togglePasswordVisibility('new-pin-input', this)"
+            class="absolute left-1.5 px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+            إظهار
+          </button>
+        </div>
+        <div class="relative flex items-center">
+          <input type="password" id="confirm-pin-input" placeholder="تأكيد الرمز السري الجديد" class="w-full p-2.5 pl-14 rounded-xl border border-sky-200 bg-sky-50/50" dir="ltr" />
+          <button type="button" onclick="togglePasswordVisibility('confirm-pin-input', this)"
+            class="absolute left-1.5 px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[10px] font-extrabold">
+            إظهار
+          </button>
+        </div>
+        <p id="pin-change-msg" class="text-center font-bold hidden"></p>
+        <div class="flex gap-2 pt-1">
+          <button onclick="saveNewMemberPin()" class="flex-1 py-2.5 rounded-xl bg-sky-700 text-white font-extrabold">حفظ الرمز</button>
+          <button onclick="closeModal('change-pin-modal')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ضع هنا رابط ومفتاح المشروع من Supabase لتفعيل المزامنة السحابية المشتركة
+    const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR-SUPABASE-ANON-KEY';
+
+    const hasCloudConfig =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR-PROJECT-ID') &&
+      !SUPABASE_ANON_KEY.includes('YOUR-SUPABASE-ANON-KEY');
+
+    const supabaseClient = hasCloudConfig && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const DEFAULT_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+        <defs>
+          <radialGradient id="skyGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="55%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </radialGradient>
+          <linearGradient id="goldArc" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#facc15"/>
+            <stop offset="50%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#eab308"/>
+          </linearGradient>
+          <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#b45309"/>
+            <stop offset="100%" stop-color="#78350f"/>
+          </linearGradient>
+        </defs>
+        <rect width="300" height="300" rx="36" fill="url(#skyGrad)"/>
+        <path d="M58,155 A92,92 0 1,1 242,155 A80,80 0 1,0 70,155 Z" fill="url(#goldArc)"/>
+        <rect x="142" y="102" width="16" height="36" rx="4" fill="#78350f"/>
+        <circle cx="150" cy="76" r="34" fill="#65a30d"/>
+        <circle cx="116" cy="92" r="26" fill="#4d7c0f"/>
+        <circle cx="184" cy="92" r="26" fill="#4d7c0f"/>
+        <circle cx="135" cy="60" r="22" fill="#84cc16"/>
+        <circle cx="166" cy="60" r="22" fill="#84cc16"/>
+        <path d="M112,215 L112,148 C112,126 128,118 150,118 C172,118 188,126 188,148 L188,215 Z" fill="url(#woodGrad)" stroke="#fef08a" stroke-width="4"/>
+        <line x1="150" y1="122" x2="150" y2="215" stroke="#451a03" stroke-width="3"/>
+        <circle cx="156" cy="175" r="3" fill="#facc15"/>
+        <text x="150" y="242" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">SIDI SAID AIT OUARGHN</text>
+        <text x="150" y="264" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#0c4a6e" text-anchor="middle">DÉVELOPPEMENT ET SOLIDARITÉ</text>
+      </svg>
+    `);
+
+    const STORAGE_KEY = 'sidi_said_ait_ouarghn_db_v4';
+
+    const defaultData = {
+      adminPass: 'admin2026',
+      logo: DEFAULT_LOGO_SVG,
+      members: [
+        {
+          id: '2026-001',
+          pin: '1234',
+          name: 'محمد أمين السوسي',
+          cin: 'J458921',
+          phone: '0661234567',
+          address: 'سيدي سعيد أيت وارغن - بيوكرى',
+          joinDate: '2026-01-15',
+          status: 'نشيط',
+          points: 240,
+          pointsHistory: [
+            { date: '2026-02-10', reason: 'المشاركة في تنظيم اللقاء التواصلي بالحي', amount: 100 },
+            { date: '2026-03-05', reason: 'مساهمة في حملة النظافة والتشجير', amount: 140 }
+          ]
+        },
+        {
+          id: '2026-002',
+          pin: '2026',
+          name: 'فاطمة الزهراء أيت باها',
+          cin: 'JC784512',
+          phone: '0662987654',
+          address: 'سيدي سعيد أيت وارغن - بيوكرى',
+          joinDate: '2026-01-20',
+          status: 'نشيط',
+          points: 320,
+          pointsHistory: [
+            { date: '2026-02-15', reason: 'تأطير ورشة الدعم التربوي', amount: 200 },
+            { date: '2026-03-12', reason: 'حضور اجتماع اللجنة التحضيرية', amount: 120 }
+          ]
+        }
+      ],
+      notifications: [
+        {
+          id: 1,
+          title: 'إطلاق المنصة الرقمية لبطاقة المنخرط',
+          body: 'يسر المكتب المسير لجمعية سيدي سعيد أيت وارغن للتنمية والتضامن (بيوكرى) أن يضع رهن إشارة منخرطيه البطاقة الرقمية لتتبع الأنشطة والنقاط والبلاغات الرسمية.',
+          date: '2026-12-01',
+          readBy: []
+        },
+        {
+          id: 2,
+          title: 'دعوة لاجتماع تواصلي حول برنامج الأنشطة',
+          body: 'يُدعى كافة المنخرطات والمنخرطين لحضور الاجتماع التواصلي بمقر جمعية سيدي سعيد أيت وارغن للتنمية والتضامن يوم الأحد المقبل على الساعة الرابعة بعد الزوال.',
+          date: '2026-12-04',
+          readBy: []
+        }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let currentMemberId = null;
+    let deferredPrompt = null;
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btnEl) {
+        btnEl.textContent = isHidden ? 'إخفاء' : 'إظهار';
+      }
+    }
+
+    function saveLocalDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function updateSyncStatusLabel(text) {
+      const el = document.getElementById('sync-status-text');
+      if (el) el.textContent = text;
+    }
+
+    async function syncAllFromCloud() {
+      if (!supabaseClient) {
+        updateSyncStatusLabel('وضع التخزين المحلي (أضف بيانات Supabase للربط السحابي)');
+        return;
+      }
+
+      try {
+        updateSyncStatusLabel('جاري مزامنة البيانات مع السحابة...');
+        const [settingsRes, membersRes, notifsRes] = await Promise.all([
+          supabaseClient.from('association_settings').select('*').eq('id', 'main').maybeSingle(),
+          supabaseClient.from('members').select('*'),
+          supabaseClient.from('notifications').select('*')
+        ]);
+
+        if (settingsRes.data) {
+          db.adminPass = settingsRes.data.admin_pass || db.adminPass;
+          db.logo = settingsRes.data.logo || DEFAULT_LOGO_SVG;
+        }
+
+        if (Array.isArray(membersRes.data) && membersRes.data.length > 0) {
+          db.members = membersRes.data.map(row => ({
+            id: row.id,
+            pin: row.pin,
+            name: row.name,
+            cin: row.cin || '',
+            phone: row.phone || '',
+            address: row.address || '',
+            joinDate: row.join_date || '2026',
+            status: row.status || 'نشيط',
+            points: row.points || 0,
+            pointsHistory: Array.isArray(row.points_history) ? row.points_history : []
+          }));
+        }
+
+        if (Array.isArray(notifsRes.data) && notifsRes.data.length > 0) {
+          db.notifications = notifsRes.data.map(row => ({
+            id: row.id,
+            title: row.title,
+            body: row.body,
+            date: row.date,
+            readBy: Array.isArray(row.read_by) ? row.read_by : []
+          }));
+        }
+
+        saveLocalDB();
+        applyLogos();
+        updateSyncStatusLabel('متصل بقاعدة البيانات السحابية المشتركة ✓');
+
+        if (currentMemberId) renderMemberView();
+        if (!document.getElementById('admin-screen').classList.contains('hidden')) renderAdminView();
+      } catch (err) {
+        console.error('Cloud sync error:', err);
+        updateSyncStatusLabel('تعذر الاتصال بالسحابة مؤقتاً — عرض النسخة المحلية');
+      }
+    }
+
+    async function upsertMemberCloud(member) {
+      saveLocalDB();
+      if (!supabaseClient) return;
+      await supabaseClient.from('members').upsert({
+        id: member.id,
+        pin: member.pin,
+        name: member.name,
+        cin: member.cin || '',
+        phone: member.phone || '',
+        address: member.address || '',
+        join_date: member.joinDate || '2026',
+        status: member.status || 'نشيط',
+        points: member.points || 0,
+        points_history: member.pointsHistory || []
+      });
+    }
+
+    async function deleteMemberCloud(memberId) {
+      saveLocalDB();
+      if (!supabaseClient) return;
+      await supabaseClient.from('members').delete().eq('id', memberId);
+    }
+
+    async function deleteMember(memberId) {
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const confirmed = confirm(`هل أنت متأكد من حذف المنخرط "${member.name}" (${member.id}) نهائياً؟`);
+      if (!confirmed) return;
+
+      db.members = db.members.filter(m => m.id !== memberId);
+
+      if (currentMemberId === memberId) {
+        logout();
+      }
+
+      await deleteMemberCloud(memberId);
+      renderAdminView();
+      alert('تم حذف المنخرط نهائياً.');
+    }
+
+    async function upsertNotificationCloud(notif) {
+      saveLocalDB();
+      if (!supabaseClient) return;
+      await supabaseClient.from('notifications').upsert({
+        id: notif.id,
+        title: notif.title,
+        body: notif.body,
+        date: notif.date,
+        read_by: notif.readBy || []
+      });
+    }
+
+    async function deleteNotificationCloud(notifId) {
+      saveLocalDB();
+      if (!supabaseClient) return;
+      await supabaseClient.from('notifications').delete().eq('id', notifId);
+    }
+
+    async function upsertSettingsCloud() {
+      saveLocalDB();
+      if (!supabaseClient) return;
+      await supabaseClient.from('association_settings').upsert({
+        id: 'main',
+        admin_pass: db.adminPass,
+        logo: db.logo
+      });
+    }
+
+    function getBaseAppUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function getMemberPortalUrl() {
+      return getBaseAppUrl() + '#member';
+    }
+
+    function getAdminPortalUrl() {
+      return getBaseAppUrl() + '#admin';
+    }
+
+    function updateDirectLinksDisplay() {
+      const mEl = document.getElementById('settings-member-link');
+      const aEl = document.getElementById('settings-admin-link');
+      if (mEl) mEl.textContent = getMemberPortalUrl();
+      if (aEl) aEl.textContent = getAdminPortalUrl();
+    }
+
+    function checkRouteHash() {
+      if (window.location.hash === '#admin') {
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('member-screen').classList.add('hidden');
+        document.getElementById('admin-screen').classList.add('hidden');
+        openAdminModal();
+      } else {
+        closeModal('admin-login-modal');
+        if (!currentMemberId) {
+          document.getElementById('admin-screen').classList.add('hidden');
+          document.getElementById('login-screen').classList.remove('hidden');
+        }
+      }
+    }
+
+    window.addEventListener('hashchange', checkRouteHash);
+
+    function setupPWA(logoSrc) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.drawImage(img, 24, 24, 464, 464);
+        const pngIconUrl = canvas.toDataURL('image/png');
+
+        document.getElementById('apple-touch-icon').href = pngIconUrl;
+        document.getElementById('favicon-link').href = pngIconUrl;
+
+        const manifestObj = {
+          name: 'بطاقة المنخرط - جمعية سيدي سعيد أيت وارغن للتنمية والتضامن',
+          short_name: 'بطاقة سيدي سعيد أيت وارغن',
+          description: 'البوابة الرقمية لمنخرطي جمعية سيدي سعيد أيت وارغن للتنمية والتضامن - بيوكرى',
+          start_url: getMemberPortalUrl(),
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#38bdf8',
+          theme_color: '#0284c7',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [
+            { src: pngIconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: pngIconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('pwa-manifest').setAttribute('href', manifestUrl);
+      };
+      img.src = logoSrc;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!window.matchMedia('(display-mode: standalone)').matches && window.location.hash !== '#admin') {
+        document.getElementById('pwa-install-banner').classList.remove('hidden');
+      }
+    });
+
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('pwa-install-banner').classList.add('hidden');
+        }
+        deferredPrompt = null;
+      } else {
+        openInstallHelpModal();
+      }
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('pwa-install-banner').classList.add('hidden');
+    }
+
+    function openInstallHelpModal() {
+      document.getElementById('install-help-modal').classList.remove('hidden');
+    }
+
+    function applyLogos() {
+      const logoSrc = db.logo || DEFAULT_LOGO_SVG;
+      ['login-logo', 'header-logo', 'card-front-logo', 'admin-logo', 'modal-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = logoSrc;
+      });
+      setupPWA(logoSrc);
+    }
+
+    document.getElementById('member-login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      await syncAllFromCloud();
+
+      const idInput = document.getElementById('login-member-id').value.trim();
+      const pinInput = document.getElementById('login-member-pin').value.trim();
+      const errEl = document.getElementById('login-error');
+
+      const member = db.members.find(m => m.id === idInput && m.pin === pinInput);
+      if (!member) {
+        errEl.textContent = 'رقم الانخراط أو الرمز السري غير صحيح.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      currentMemberId = member.id;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('member-screen').classList.remove('hidden');
+      renderMemberView();
+    });
+
+    function renderMemberView() {
+      const member = db.members.find(m => m.id === currentMemberId);
+      if (!member) return;
+
+      document.getElementById('card-name').textContent = member.name;
+      document.getElementById('card-neighborhood').textContent = member.address;
+      document.getElementById('card-id').textContent = member.id;
+      document.getElementById('card-join-date').textContent = member.joinDate || '2026';
+
+      const statusBadge = document.getElementById('card-status-badge');
+      statusBadge.textContent = member.status;
+      statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shadow ' + (
+        member.status === 'نشيط'
+          ? 'bg-amber-300 text-amber-950'
+          : 'bg-red-500 text-white'
+      );
+
+      document.getElementById('info-cin').textContent = member.cin || 'غير محدد';
+      document.getElementById('info-phone').textContent = member.phone || 'غير محدد';
+      document.getElementById('info-address').textContent = member.address || 'بيوكرى';
+
+      const qrData = encodeURIComponent(`جمعية سيدي سعيد أيت وارغن للتنمية والتضامن | المنخرط: ${member.name} | رقم: ${member.id} | الحالة: ${member.status}`);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${qrData}`;
+      document.getElementById('card-qr-img').src = qrUrl;
+      document.getElementById('modal-qr-img').src = qrUrl;
+      document.getElementById('modal-qr-name').textContent = member.name;
+      document.getElementById('modal-qr-id').textContent = `رقم الانخراط: ${member.id}`;
+
+      const pts = member.points || 0;
+      document.getElementById('points-total').textContent = pts;
+      const pct = Math.min(100, Math.round((pts / 500) * 100));
+      document.getElementById('points-progress-bar').style.width = pct + '%';
+      document.getElementById('points-progress-text').textContent = `${pts} / 500`;
+      document.getElementById('points-rank').textContent = pts >= 300 ? 'عضو متميز' : 'منخرط متفاعل';
+
+      const historyList = document.getElementById('points-history-list');
+      if (!member.pointsHistory || member.pointsHistory.length === 0) {
+        historyList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">لا توجد حركات نقاط مسجلة حالياً.</p>';
+      } else {
+        historyList.innerHTML = member.pointsHistory.slice().reverse().map(item => `
+          <div class="flex justify-between items-center p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
+            <div>
+              <p class="text-xs font-bold text-sky-950">${item.reason}</p>
+              <span class="text-[10px] text-slate-400">${item.date}</span>
+            </div>
+            <span class="text-xs font-black px-2.5 py-1 rounded-lg ${item.amount >= 0 ? 'bg-lime-100 text-lime-900' : 'bg-red-100 text-red-700'}" dir="ltr">
+              ${item.amount >= 0 ? '+' + item.amount : item.amount}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const notifList = document.getElementById('notifications-list');
+      let unreadCount = 0;
+
+      notifList.innerHTML = db.notifications.slice().reverse().map(n => {
+        const isRead = n.readBy && n.readBy.includes(currentMemberId);
+        if (!isRead) unreadCount++;
+        return `
+          <div onclick="markOneRead(${n.id})" class="p-4 rounded-2xl border transition cursor-pointer ${isRead ? 'bg-white border-sky-100' : 'bg-amber-50/70 border-amber-300 shadow-sm'}">
+            <div class="flex justify-between items-start gap-2 mb-1">
+              <h4 class="text-xs font-extrabold text-sky-950">${n.title}</h4>
+              ${!isRead ? '<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0 mt-1"></span>' : ''}
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
+            <span class="block text-[10px] text-slate-400 mt-2">${n.date}</span>
+          </div>
+        `;
+      }).join('');
+
+      const badge = document.getElementById('unread-badge');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function markOneRead(notifId) {
+      const n = db.notifications.find(item => item.id === notifId);
+      if (n && !n.readBy.includes(currentMemberId)) {
+        n.readBy.push(currentMemberId);
+        await upsertNotificationCloud(n);
+        renderNotifications();
+      }
+    }
+
+    async function markAllRead() {
+      for (const n of db.notifications) {
+        if (!n.readBy.includes(currentMemberId)) {
+          n.readBy.push(currentMemberId);
+          await upsertNotificationCloud(n);
+        }
+      }
+      renderNotifications();
+    }
+
+    function flipCard() {
+      document.getElementById('card-inner').classList.toggle('rotate-y-180');
+    }
+
+    function switchMemberTab(tab) {
+      ['card', 'points', 'notifications'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        const navBtn = document.getElementById('nav-' + t);
+        navBtn.classList.remove('text-sky-700', 'font-extrabold');
+        navBtn.classList.add('text-slate-400', 'font-bold');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      const activeNav = document.getElementById('nav-' + tab);
+      activeNav.classList.add('text-sky-700', 'font-extrabold');
+      activeNav.classList.remove('text-slate-400', 'font-bold');
+    }
+
+    function openChangePinModal() {
+      document.getElementById('old-pin-input').value = '';
+      document.getElementById('new-pin-input').value = '';
+      document.getElementById('confirm-pin-input').value = '';
+      document.getElementById('pin-change-msg').classList.add('hidden');
+      document.getElementById('change-pin-modal').classList.remove('hidden');
+    }
+
+    async function saveNewMemberPin() {
+      const member = db.members.find(m => m.id === currentMemberId);
+      const oldP = document.getElementById('old-pin-input').value.trim();
+      const newP = document.getElementById('new-pin-input').value.trim();
+      const confP = document.getElementById('confirm-pin-input').value.trim();
+      const msgEl = document.getElementById('pin-change-msg');
+
+      msgEl.classList.remove('hidden', 'text-red-600', 'text-lime-700');
+
+      if (oldP !== member.pin) {
+        msgEl.textContent = 'الرمز السري الحالي غير صحيح.';
+        msgEl.classList.add('text-red-600');
+        return;
+      }
+      if (newP.length < 4) {
+        msgEl.textContent = 'يجب أن يتكون الرمز الجديد من 4 أحرف أو أرقام على الأقل.';
+        msgEl.classList.add('text-red-600');
+        return;
+      }
+      if (newP !== confP) {
+        msgEl.textContent = 'تأكيد الرمز السري غير متطابق.';
+        msgEl.classList.add('text-red-600');
+        return;
+      }
+
+      member.pin = newP;
+      await upsertMemberCloud(member);
+      msgEl.textContent = 'تم تحديث الرمز السري بنجاح!';
+      msgEl.classList.add('text-lime-700');
+      setTimeout(() => closeModal('change-pin-modal'), 1000);
+    }
+
+    function openAdminModal() {
+      document.getElementById('admin-pass-input').value = '';
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+    }
+
+    async function verifyAdminLogin() {
+      await syncAllFromCloud();
+      const pass = document.getElementById('admin-pass-input').value;
+      if (pass === db.adminPass) {
+        closeModal('admin-login-modal');
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('admin-screen').classList.remove('hidden');
+        updateDirectLinksDisplay();
+        renderAdminView();
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    }
+
+    function switchAdminTab(tab) {
+      ['members', 'points', 'broadcast', 'settings'].forEach(t => {
+        document.getElementById('admin-view-' + t).classList.add('hidden');
+        const btn = document.getElementById('admin-tab-' + t);
+        btn.classList.remove('border-sky-700', 'text-sky-800');
+        btn.classList.add('border-transparent', 'text-slate-500');
+      });
+      document.getElementById('admin-view-' + tab).classList.remove('hidden');
+      const activeBtn = document.getElementById('admin-tab-' + tab);
+      activeBtn.classList.add('border-sky-700', 'text-sky-800');
+      activeBtn.classList.remove('border-transparent', 'text-slate-500');
+      if (tab === 'settings') updateDirectLinksDisplay();
+    }
+
+    function renderAdminView() {
+      document.getElementById('members-count').textContent = db.members.length;
+      const listEl = document.getElementById('admin-members-list');
+      const selectEl = document.getElementById('p-member-select');
+
+      listEl.innerHTML = db.members.map(m => `
+        <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 flex justify-between items-center gap-2 text-xs">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sky-950">${m.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'نشيط' ? 'bg-lime-100 text-lime-900' : 'bg-red-100 text-red-700'}">${m.status}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">رقم: <b dir="ltr">${m.id}</b> | الرمز: <b dir="ltr">${m.pin}</b> | النقاط: <b>${m.points || 0}</b></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyWhatsAppInvite('${m.id}')" title="نسخ رسالة الترحيب للواتساب" class="p-2 rounded-lg bg-lime-100 text-lime-900 font-bold hover:bg-lime-200">
+              واتساب
+            </button>
+            <button type="button" onclick="editMember('${m.id}')" class="p-2 rounded-lg bg-amber-100 text-amber-900 font-bold hover:bg-amber-200">
+              تعديل
+            </button>
+            <button type="button" onclick="deleteMember('${m.id}')" class="p-2 rounded-lg bg-red-100 text-red-700 font-bold hover:bg-red-200">
+              حذف
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      selectEl.innerHTML = db.members.map(m => `<option value="${m.id}">${m.name} (${m.id})</option>`).join('');
+
+      document.getElementById('admin-notifs-list').innerHTML = db.notifications.slice().reverse().map(n => `
+        <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-200 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-sky-950">${n.title}</p>
+            <span class="text-[10px] text-slate-400">${n.date}</span>
+          </div>
+          <button type="button" onclick="deleteNotification(${n.id})" class="text-red-600 font-bold px-2">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('admin-member-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const editId = document.getElementById('edit-mode-id').value.trim();
+      const memberId = document.getElementById('m-id').value.trim();
+      const manualPin = document.getElementById('m-pin').value.trim();
+      const memberName = document.getElementById('m-name').value.trim();
+      const memberCin = document.getElementById('m-cin').value.trim();
+      const memberPhone = document.getElementById('m-phone').value.trim();
+      const memberAddress = document.getElementById('m-address').value.trim();
+      const memberStatus = document.getElementById('m-status').value;
+
+      if (!memberId || !manualPin || !memberName) {
+        alert('المرجو إدخال رقم الانخراط والرمز السري والاسم الكامل.');
+        return;
+      }
+
+      let memberData;
+
+      if (editId) {
+        const idx = db.members.findIndex(m => m.id === editId);
+        if (idx === -1) {
+          alert('تعذر العثور على المنخرط المراد تعديله.');
+          return;
+        }
+
+        const duplicateId = db.members.some((m, i) => i !== idx && m.id === memberId);
+        if (duplicateId) {
+          alert('رقم الانخراط الجديد مستخدم من طرف منخرط آخر.');
+          return;
+        }
+
+        const oldMember = db.members[idx];
+        memberData = {
+          ...oldMember,
+          id: memberId,
+          pin: manualPin,
+          name: memberName,
+          cin: memberCin,
+          phone: memberPhone,
+          address: memberAddress,
+          status: memberStatus
+        };
+
+        db.members[idx] = memberData;
+      } else {
+        if (db.members.some(m => m.id === memberId)) {
+          alert('رقم الانخراط مستخدم مسبقاً.');
+          return;
+        }
+
+        memberData = {
+          id: memberId,
+          pin: manualPin,
+          name: memberName,
+          cin: memberCin,
+          phone: memberPhone,
+          address: memberAddress,
+          status: memberStatus,
+          joinDate: new Date().toISOString().split('T')[0],
+          points: 0,
+          pointsHistory: []
+        };
+
+        db.members.push(memberData);
+      }
+
+      await upsertMemberCloud(memberData);
+      resetMemberForm();
+      renderAdminView();
+      alert('تم حفظ بيانات المنخرط والرمز السري بنجاح.');
+    });
+
+    function editMember(id) {
+      const m = db.members.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById('edit-mode-id').value = m.id;
+      document.getElementById('member-form-title').textContent = 'تعديل بيانات المنخرط: ' + m.name;
+      document.getElementById('m-id').value = m.id;
+      document.getElementById('m-pin').value = m.pin;
+      document.getElementById('m-name').value = m.name;
+      document.getElementById('m-cin').value = m.cin || '';
+      document.getElementById('m-phone').value = m.phone || '';
+      document.getElementById('m-address').value = m.address || '';
+      document.getElementById('m-status').value = m.status;
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetMemberForm() {
+      document.getElementById('admin-member-form').reset();
+      document.getElementById('edit-mode-id').value = '';
+      document.getElementById('member-form-title').textContent = 'إضافة منخرط جديد';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function copyWhatsAppInvite(id) {
+      const m = db.members.find(item => item.id === id);
+      if (!m) return;
+      const appUrl = getMemberPortalUrl();
+      const msg = `السلام عليكم ورحمة الله الأخ/الأخت *${m.name}*،\nمرحباً بكم في البوابة الرقمية لـ *جمعية سيدي سعيد أيت وارغن للتنمية والتضامن*.\n\nبيانات الدخول لبطاقتكم الرقمية:\n• *رقم الانخراط:* ${m.id}\n• *الرمز السري (PIN):* ${m.pin}\n• *رابط المنخرطين:* ${appUrl}\n\n(يمكنكم إضافة الرابط إلى الشاشة الرئيسية لهاتفكم لتثبيته كتطبيق)\nمع تحيات المكتب المسير.`;
+      navigator.clipboard.writeText(msg).then(() => {
+        alert('تم نسخ رسالة الترحيب! يمكنك لصقها مباشرة في محادثة واتساب المنخرط.');
+      });
+    }
+
+    document.getElementById('admin-points-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('p-member-select').value;
+      const amount = parseInt(document.getElementById('p-amount').value, 10);
+      const date = document.getElementById('p-date').value;
+      const reason = document.getElementById('p-reason').value.trim();
+
+      const m = db.members.find(item => item.id === id);
+      if (m) {
+        m.points = Math.max(0, (m.points || 0) + amount);
+        if (!m.pointsHistory) m.pointsHistory = [];
+        m.pointsHistory.push({ date, reason, amount });
+        await upsertMemberCloud(m);
+        renderAdminView();
+        this.reset();
+        alert('تم تحديث نقاط المنخرط بنجاح.');
+      }
+    });
+
+    document.getElementById('admin-notif-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const title = document.getElementById('n-title').value.trim();
+      const body = document.getElementById('n-body').value.trim();
+      const newNotif = {
+        id: Date.now(),
+        title,
+        body,
+        date: new Date().toISOString().split('T')[0],
+        readBy: []
+      };
+      db.notifications.push(newNotif);
+      await upsertNotificationCloud(newNotif);
+      renderAdminView();
+      this.reset();
+      alert('تم نشر البلاغ بنجاح.');
+    });
+
+    async function deleteNotification(id) {
+      db.notifications = db.notifications.filter(n => n.id !== id);
+      await deleteNotificationCloud(id);
+      renderAdminView();
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        db.logo = e.target.result;
+        await upsertSettingsCloud();
+        applyLogos();
+        alert('تم تحديث شعار الجمعية وأيقونة التطبيق بنجاح!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function resetDefaultLogo() {
+      db.logo = DEFAULT_LOGO_SVG;
+      await upsertSettingsCloud();
+      applyLogos();
+      alert('تمت استعادة الشعار الافتراضي.');
+    }
+
+    document.getElementById('admin-pass-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('new-admin-pass').value.trim();
+      if (newPass.length >= 4) {
+        db.adminPass = newPass;
+        await upsertSettingsCloud();
+        this.reset();
+        alert('تم تحديث رمز الإدارة بنجاح.');
+      }
+    });
+
+    function openQrModal() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'admin-login-modal' && window.location.hash === '#admin') {
+        history.replaceState(null, '', getMemberPortalUrl());
+      }
+    }
+
+    function logout() {
+      currentMemberId = null;
+      document.getElementById('member-screen').classList.add('hidden');
+      document.getElementById('admin-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('member-login-form').reset();
+      if (window.location.hash === '#admin') {
+        history.replaceState(null, '', getMemberPortalUrl());
+      }
+    }
+
+    applyLogos();
+    checkRouteHash();
+    syncAllFromCloud();
+  </script>
+</body>
+</html>
